@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>민준이의 인터랙티브 우주 일과표</title>
+    <style>
+        body { 
+            background-color: #05050a; color: white; font-family: 'Malgun Gothic', sans-serif; 
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0;
+        }
+        
+        h1 { margin-top: 30px; color: #ffffff; font-size: 1.5rem; text-shadow: 0 0 10px rgba(76, 201, 240, 0.5); }
+
+        /* 요일별 행성 선택 바 */
+        .planet-selector {
+            display: flex; gap: 15px; margin: 20px 0 50px 0; padding: 20px;
+            background: rgba(255, 255, 255, 0.05); border-radius: 20px;
+        }
+        .planet-btn {
+            display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.3s;
+        }
+        
+        /* 공통 행성 원형 스타일 */
+        .p-circle {
+            width: 80px; height: 80px; border-radius: 50%; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: bold; text-align: center;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.5);
+            
+            /* [중요] 기본적으로 애니메이션 정지 상태 */
+            animation-play-state: paused !important; 
+        }
+
+        /* ★ 일(태양) 버튼: 민준이의 sun.png 사진 적용 ★ */
+        .p-sun { 
+            background-image: url('sun.png'); 
+            background-size: cover; 
+            background-position: center;
+            background-blend-mode: screen; /* 검정 배경 제거 */
+            background-color: transparent;
+            box-shadow: 0 0 20px #ff6b00;
+            animation: rotateImg 10s linear infinite; 
+        }
+
+        /* [핵심] 마우스를 올렸을 때(hover)만 애니메이션 실행 */
+        .planet-btn:hover .p-circle {
+            animation-play-state: running !important; 
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+        }
+
+        /* 나머지 행성 설정 */
+        .p-moon { background: radial-gradient(circle at 30% 30%, #dcdcdc, #787878); animation: rotateImg 15s linear infinite; }
+        .p-mars { background: radial-gradient(circle at 30% 30%, #ff4d4d, #8b0000); animation: rotateImg 12s linear infinite; }
+        .p-mer { background: radial-gradient(circle at 30% 30%, #b0b0b0, #4d4d4d); animation: rotateImg 18s linear infinite; }
+        .p-jup { background: radial-gradient(circle at 30% 30%, #d3a67c, #8b5a2b); animation: rotateImg 20s linear infinite; }
+        .p-ven { background: radial-gradient(circle at 30% 30%, #ffd966, #bf9000); animation: rotateImg 14s linear infinite; }
+        .p-sat { background: radial-gradient(circle at 30% 30%, #e6cc80, #998033); animation: rotateImg 25s linear infinite; }
+
+        @keyframes rotateImg { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* 중앙 일과표 디자인 */
+        #schedule-area {
+            position: relative; width: 500px; height: 500px;
+            display: none; align-items: center; justify-content: center;
+            border: 2px solid rgba(76, 201, 240, 0.2); border-radius: 50%;
+            background: rgba(255, 255, 255, 0.02);
+            animation: fadeIn 0.5s;
+        }
+
+        .center-label { font-size: 1.5rem; color: #4cc9f0; font-weight: bold; text-shadow: 0 0 10px #4cc9f0; }
+
+        .time-node {
+            position: absolute; width: 85px; height: 85px;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(76, 201, 240, 0.5);
+            border-radius: 50%; display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; cursor: pointer; transition: 0.3s;
+            transform: translate(-50%, -50%); color: #fff; text-align: center;
+        }
+        .time-node:hover { background: #ffbb00; color: #000; box-shadow: 0 0 20px #ffbb00; transform: translate(-50%, -50%) scale(1.15); }
+
+        /* 메시지 모달 */
+        #msg-modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 350px; background: #121420; border: 2px solid #ffbb00; padding: 25px;
+            border-radius: 20px; text-align: center; z-index: 100; box-shadow: 0 0 40px rgba(0,0,0,1);
+        }
+        .close-btn { margin-top: 15px; cursor: pointer; padding: 8px 20px; background: #f72585; border: none; color: white; border-radius: 10px; font-weight: bold; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 민준이를 위한 반응형 디지털 일과표</h1>
+    <p style="color: #888;">행성에 마우스를 올려봐! 그럼 빙글빙글 돌아가기 시작할 거야.</p>
+    
+    <div class="planet-selector">
+        <div class="planet-btn" onclick="openSchedule('일요일(태양)')"><div class="p-circle p-sun">일(태양)</div></div>
+        <div class="planet-btn" onclick="openSchedule('월요일(달)')"><div class="p-circle p-moon">월(달)</div></div>
+        <div class="planet-btn" onclick="openSchedule('화요일(화성)')"><div class="p-circle p-mars">화(화성)</div></div>
+        <div class="planet-btn" onclick="openSchedule('수요일(수성)')"><div class="p-circle p-mer">수(수성)</div></div>
+        <div class="planet-btn" onclick="openSchedule('목요일(목성)')"><div class="p-circle p-jup">목(목성)</div></div>
+        <div class="planet-btn" onclick="openSchedule('금요일(금성)')"><div class="p-circle p-ven">금(금성)</div></div>
+        <div class="planet-btn" onclick="openSchedule('토요일(토성)')"><div class="p-circle p-sat">토(토성)</div></div>
+    </div>
+
+    <div id="schedule-area">
+        <div id="center-text" class="center-label"></div>
+    </div>
+
+    <div id="msg-modal">
+        <h3 id="modal-title" style="color:#ffbb00;"></h3>
+        <div style="background:#000; height:150px; margin:15px 0; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#555;">🎬 영상 메시지 준비 중</div>
+        <p id="modal-content"></p>
+        <button class="close-btn" onclick="document.getElementById('msg-modal').style.display='none'">확인!</button>
+    </div>
+
+    <script>
+        const dailyItems = [
+            { h: 0, title: "꿈나라", msg: "지금은 민준이가 깊은 잠을 자는 시간이야. 내일을 위해 에너지를 충전하자!" },
+            { h: 8, title: "기상", msg: "부모님: 민준아 기상 시간이야! 오늘 하루도 즐겁게 시작해볼까?" },
+            { h: 11, title: "국어", msg: "선생님: 민준아 안녕! 지금은 국어 시간이야. 우리 같이 편지 쓰는 법을 배워보자." },
+            { h: 13, title: "점심", msg: "친구들: 민준아! 맛있는 점심 먹으러 가자. 오늘 메뉴는 뭘까?" },
+            { h: 18, title: "자유시간", msg: "민준이가 가장 좋아하는 놀이를 하는 시간이야! 마음껏 즐겨봐." },
+            { h: 21, title: "취침준비", msg: "오늘 하루도 멋지게 보냈어. 이제 씻고 잠잘 준비를 하자." }
+        ];
+
+        function openSchedule(day) {
+            const area = document.getElementById('schedule-area');
+            const centerText = document.getElementById('center-text');
+            area.style.display = 'flex';
+            centerText.innerText = day;
+            
+            document.querySelectorAll('.time-node').forEach(n => n.remove());
+
+            const radius = 200;
+            dailyItems.forEach(item => {
+                const node = document.createElement('div');
+                node.className = 'time-node';
+                const angle = (item.h / 24) * 360 - 90;
+                const x = radius * Math.cos(angle * (Math.PI / 180));
+                const y = radius * Math.sin(angle * (Math.PI / 180));
+
+                node.style.left = `calc(50% + ${x}px)`;
+                node.style.top = `calc(50% + ${y}px)`;
+                node.innerHTML = `<strong>${item.h}:00</strong><br>${item.title}`;
+                node.onclick = () => {
+                    document.getElementById('modal-title').innerText = item.title;
+                    document.getElementById('modal-content').innerText = item.msg;
+                    document.getElementById('msg-modal').style.display = 'block';
+                };
+                area.appendChild(node);
+            });
+        }
+    </script>
+</body>
+</html>
